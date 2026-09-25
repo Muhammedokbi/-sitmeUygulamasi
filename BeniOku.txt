@@ -1,0 +1,551 @@
+FLUTTER / DART PROJE PROMPTU
+
+PROJE ADI:
+HearAssist
+
+AMAÇ:
+İşitme güçlüğü yaşayan özellikle yaşlı kullanıcıların konuşmaları daha rahat
+duyabilmesini sağlayan, Flutter/Dart ile geliştirilecek gerçek zamanlı akıllı
+ses destek uygulaması oluştur.
+
+TEMEL FİKİR:
+Uygulama telefonun mikrofonundan çevredeki konuşmayı alacak ve konuşmacının
+ses seviyesini analiz ederek kullanıcının daha rahat duyabileceği seviyeye
+otomatik olarak uyarlayacak.
+
+Sistem basit bir "volume booster" olmayacak.
+
+Konuşmacının ses seviyesi + ortam gürültüsü + kullanıcının belirlediği hedef
+duyma seviyesi birlikte değerlendirilerek dinamik ses işleme yapılacak.
+
+--------------------------------------------------
+1. PLATFORM
+--------------------------------------------------
+
+Flutter + Dart kullanılacak.
+
+Öncelikli platform:
+- Android
+
+Mimari ileride iOS desteğine uygun olacak şekilde hazırlanmalı.
+
+Kod:
+- Null safety kullanılmalı.
+- Modern Flutter/Dart kullanılmalı.
+- Gereksiz paket kullanılmamalı.
+- Platforma özel işlemler gerekiyorsa temiz bir abstraction oluşturulmalı.
+- Kod modüler ve geliştirilebilir olmalı.
+
+--------------------------------------------------
+2. UYGULAMANIN ANA AKIŞI
+--------------------------------------------------
+
+Uygulama açıldığında kullanıcıya basit bir ana ekran göster.
+
+Ana ekranda:
+
+- Mikrofon durumu
+- Anlık ses seviyesi
+- Ortam gürültüsü seviyesi
+- Uygulanan ses yükseltme miktarı
+- "Başlat / Durdur" butonu
+- Hedef duyma seviyesi
+- Basit bir ses seviyesi göstergesi
+
+bulunsun.
+
+Örnek:
+
+Mikrofon:
+AKTİF
+
+Ortam:
+42 dB
+
+Konuşma:
+58 dB
+
+Uygulanan destek:
++12 dB
+
+Hedef:
+70 dB
+
+--------------------------------------------------
+3. KALİBRASYON SİSTEMİ
+--------------------------------------------------
+
+İlk kullanımda kullanıcıya basit bir kalibrasyon yaptır.
+
+Amaç kullanıcının hangi ses seviyesini rahat duyduğunu yaklaşık olarak
+belirlemek.
+
+Örnek akış:
+
+1. "Hazırsanız başlayalım."
+2. Sistem düşük seviyede bir ses üretir.
+3. Kullanıcı "Duyuyorum" / "Duyamıyorum" seçer.
+4. Ses seviyesi kademeli olarak değiştirilir.
+5. Birkaç tekrar yapılır.
+6. Kullanıcının tercih ettiği hedef seviye belirlenir.
+
+Bu değer SharedPreferences veya uygun bir local storage sistemi ile saklanmalı.
+
+Kalibrasyon sonucu örneğin:
+
+targetHearingLevel = 70
+
+şeklinde tutulabilir.
+
+NOT:
+Bu sistem tıbbi işitme testi olarak sunulmamalıdır.
+Uygulama sadece kullanıcı tercihine göre kişiselleştirilmiş ses desteği
+sağlamalıdır.
+
+--------------------------------------------------
+4. GERÇEK ZAMANLI SES ANALİZİ
+--------------------------------------------------
+
+Mikrofon üzerinden alınan ses gerçek zamanlı analiz edilmeli.
+
+Analiz edilecek bilgiler:
+
+- RMS / ses enerjisi
+- Yaklaşık ses seviyesi
+- Konuşma aktivitesi
+- Ortam gürültüsü
+- Konuşma / sessizlik ayrımı
+
+Sistem mümkün olduğunca düşük gecikmeyle çalışmalı.
+
+Örneğin:
+
+Mikrofon
+   ↓
+Audio stream
+   ↓
+Noise analysis
+   ↓
+Voice activity detection
+   ↓
+Speech level analysis
+   ↓
+Gain calculation
+   ↓
+Audio output
+
+--------------------------------------------------
+5. AKILLI SES SEVİYESİ ALGORİTMASI
+--------------------------------------------------
+
+Basit şekilde sadece:
+
+volume += X
+
+yapma.
+
+Dinamik bir gain sistemi oluştur.
+
+Örneğin:
+
+hedef_seviye = kullanıcının kalibrasyon değeri
+
+konuşma_seviyesi = mikrofon analizinden gelen değer
+
+gürültü = ortam gürültüsü
+
+Gerekli gain:
+
+gain = hedef_seviye - konuşma_seviyesi
+
+Ancak gain için:
+
+- minimum gain
+- maksimum gain
+- smoothing
+- attack
+- release
+- limiter
+
+uygula.
+
+Ses seviyesi sürekli değiştiğinde sesin:
+
+"artıyor → azalıyor → artıyor"
+
+şeklinde rahatsız edici şekilde oynamaması gerekiyor.
+
+Bunun yerine yumuşak geçiş kullanılmalı.
+
+--------------------------------------------------
+6. GÜRÜLTÜ ANALİZİ
+--------------------------------------------------
+
+Ortam gürültüsünü analiz et.
+
+Örneğin:
+
+Sessiz ortam:
+noise = düşük
+
+Normal ortam:
+noise = orta
+
+Gürültülü ortam:
+noise = yüksek
+
+Gürültü arttığında konuşmanın anlaşılabilirliğini artıracak şekilde
+işleme uygulanmalı.
+
+İlk MVP'de gerçek DSP sistemi oluşturmak zorunlu değil.
+
+Öncelikle çalışan bir prototip oluştur.
+
+Daha sonra:
+
+- Noise suppression
+- Automatic gain control
+- Compressor
+- Limiter
+- Equalizer
+
+gibi gerçek audio processing özellikleri eklenebilir.
+
+--------------------------------------------------
+7. KONUŞMACI ANALİZİ
+--------------------------------------------------
+
+İleri aşamada sistem farklı konuşmacıların ses seviyelerini analiz edebilmeli.
+
+Örneğin:
+
+Kişi A → normal konuşuyor
+Kişi B → çok sessiz konuşuyor
+Kişi C → yüksek sesle konuşuyor
+
+Sistem konuşmacıya göre farklı gain uygulayabilmeli.
+
+Ancak MVP'de speaker identification zorunlu değil.
+
+Önce:
+
+"Konuşma sesi düşük mü / yüksek mi?"
+
+problemini çöz.
+
+Sonraki aşamada speaker recognition eklenebilir.
+
+--------------------------------------------------
+8. SES İŞLEME
+--------------------------------------------------
+
+Ses girişinden alınan ses doğrudan gecikmeli şekilde tekrar verilmemeli.
+
+Mümkün olduğunca düşük latency hedeflenmeli.
+
+Ses zinciri:
+
+MICROPHONE
+    ↓
+BUFFER
+    ↓
+NOISE ANALYSIS
+    ↓
+VOICE ACTIVITY
+    ↓
+DYNAMIC GAIN
+    ↓
+COMPRESSOR
+    ↓
+LIMITER
+    ↓
+OUTPUT
+
+Audio feedback / mikrofon-hoparlör geri beslemesi kontrol edilmeli.
+
+Kulaklık kullanımı önerilmeli.
+
+--------------------------------------------------
+9. KULLANICI ARAYÜZÜ
+--------------------------------------------------
+
+Arayüz yaşlı kullanıcılar için tasarlanmalı.
+
+Özellikler:
+
+- Büyük yazılar
+- Büyük butonlar
+- Yüksek kontrast
+- Basit ekran
+- Karmaşık menülerden kaçınma
+- Büyük "BAŞLAT" butonu
+- Büyük "DURDUR" butonu
+- Ses seviyesini gösteren anlaşılır grafik
+
+Ana ekran karmaşık olmamalı.
+
+Örneğin:
+
+--------------------------------
+        HearAssist
+
+     Mikrofon: AKTİF
+
+        58 dB
+     ███████░░░
+
+   Ortam: 42 dB
+
+   Ses Desteği: +12 dB
+
+       [ BAŞLAT ]
+
+--------------------------------
+
+--------------------------------------------------
+10. AYARLAR
+--------------------------------------------------
+
+Ayarlar ekranında:
+
+- Hedef duyma seviyesi
+- Maksimum gain
+- Minimum gain
+- Gürültü azaltma
+- Ses hassasiyeti
+- Kalibrasyonu tekrar yap
+- Kulaklık modu
+
+bulunsun.
+
+Varsayılan değerler güvenli ve makul tutulmalı.
+
+--------------------------------------------------
+11. MİMARİ
+--------------------------------------------------
+
+Projeyi tek bir main.dart dosyasına doldurma.
+
+Şu yapıya benzer modüler bir mimari kullan:
+
+lib/
+ ├── main.dart
+ ├── app/
+ │    ├── app.dart
+ │    └── theme.dart
+ │
+ ├── screens/
+ │    ├── home_screen.dart
+ │    ├── calibration_screen.dart
+ │    └── settings_screen.dart
+ │
+ ├── services/
+ │    ├── audio_service.dart
+ │    ├── audio_analyzer.dart
+ │    ├── calibration_service.dart
+ │    └── settings_service.dart
+ │
+ ├── models/
+ │    ├── audio_state.dart
+ │    └── calibration_data.dart
+ │
+ ├── controllers/
+ │    └── audio_controller.dart
+ │
+ └── widgets/
+      ├── audio_level_meter.dart
+      ├── status_card.dart
+      └── control_button.dart
+
+Gerekiyorsa yapıyı değiştirebilirsin ancak sorumluluklar birbirinden
+ayrılmalı.
+
+--------------------------------------------------
+12. STATE MANAGEMENT
+--------------------------------------------------
+
+Gereksiz derecede karmaşık state management kullanma.
+
+Başlangıçta:
+
+ChangeNotifier / ValueNotifier / Provider
+
+gibi basit ve güvenilir bir yapı kullanılabilir.
+
+Gerçek zamanlı audio state ile UI birbirine doğrudan bağlanmamalı.
+
+--------------------------------------------------
+13. İZİNLER
+--------------------------------------------------
+
+Android mikrofon izni düzgün şekilde istenmeli.
+
+AndroidManifest.xml gerekli izinleri içermeli.
+
+Uygulama izin verilmediğinde kullanıcıya anlaşılır hata mesajı göstermeli.
+
+--------------------------------------------------
+14. HATA YÖNETİMİ
+--------------------------------------------------
+
+Şunlar düzgün şekilde ele alınmalı:
+
+- Mikrofon izni yok
+- Mikrofon bulunamadı
+- Mikrofon başlatılamadı
+- Ses çıkışı bulunamadı
+- Kulaklık bağlı değil
+- Audio stream başlatılamadı
+- Platform audio API desteklemiyor
+
+Uygulama çökmemeli.
+
+--------------------------------------------------
+15. PERFORMANS
+--------------------------------------------------
+
+Gerçek zamanlı ses işleme olduğu için:
+
+- UI thread'i bloklama
+- Gereksiz rebuild yapma
+- Audio buffer'larını gereksiz büyütme
+- Ağır işlemleri ana isolate üzerinde çalıştırma
+- Gereksiz log üretme
+
+Özellikle düşük latency önemli.
+
+--------------------------------------------------
+16. MVP AŞAMASI
+--------------------------------------------------
+
+İlk aşamada aşağıdakileri ÇALIŞIR hale getir:
+
+1. Mikrofon izni
+2. Mikrofonu başlatma
+3. Gerçek zamanlı ses seviyesi ölçümü
+4. Ortam gürültüsü tahmini
+5. Basit hedef seviye sistemi
+6. Dinamik gain hesaplama
+7. Başlat / durdur
+8. Büyük ve sade kullanıcı arayüzü
+9. Ayarların kaydedilmesi
+10. Kalibrasyon ekranı
+
+Speaker recognition, gelişmiş AI ve gelişmiş DSP ilk aşamada yapılmayacak.
+
+--------------------------------------------------
+17. GELİŞTİRİLECEK AI ÖZELLİKLERİ
+--------------------------------------------------
+
+İlerleyen sürümlerde:
+
+- Speaker identification
+- Speech enhancement
+- AI noise suppression
+- Voice activity detection
+- Konuşma anlaşılabilirlik analizi
+- Ortama göre otomatik EQ
+- Kişiye özel ses profili
+- Farklı konuşmacılara farklı gain
+- Makine öğrenmesi ile kişiselleştirme
+
+eklenebilir.
+
+AI kullanılacaksa telefonda mümkün olduğunca local/on-device çalışması
+tercih edilmeli.
+
+--------------------------------------------------
+18. ÖNEMLİ TEKNİK KURAL
+--------------------------------------------------
+
+Önce gerçekten çalışan MVP oluştur.
+
+Çalışmayan veya sadece teorik kod yazma.
+
+Flutter'da kullanılan paketlerin gerçekten güncel Flutter/Android sürümleriyle
+uyumlu olduğundan emin ol.
+
+Bir paket kullanmadan önce neden gerektiğini değerlendir.
+
+Eğer Flutter/Dart tek başına yeterli değilse Android tarafında Kotlin ile
+platform channel kullanılabilir.
+
+Ancak Kotlin kodunu Flutter'dan bağımsız ve temiz bir servis şeklinde tut.
+
+--------------------------------------------------
+19. GELİŞTİRME ŞEKLİ
+--------------------------------------------------
+
+Projeyi tek seferde devasa şekilde yazma.
+
+Şu sırayla ilerle:
+
+FAZ 1:
+Flutter projesi + UI
+
+FAZ 2:
+Mikrofon izinleri
+
+FAZ 3:
+Gerçek zamanlı audio input
+
+FAZ 4:
+Ses seviyesi analizi
+
+FAZ 5:
+Dinamik gain algoritması
+
+FAZ 6:
+Kalibrasyon
+
+FAZ 7:
+Ayarlar ve local storage
+
+FAZ 8:
+Audio DSP
+
+FAZ 9:
+Speaker analysis
+
+FAZ 10:
+AI destekli ses iyileştirme
+
+Her fazdan sonra projeyi çalıştır ve test et.
+
+Bir sonraki faza geçmeden önce mevcut kodun çalıştığından emin ol.
+
+--------------------------------------------------
+20. KOD YAZARKEN
+--------------------------------------------------
+
+Ben başlangıç seviyesinde olduğum için:
+
+- Dosya oluşturulacaksa dosya yolunu söyle.
+- Değiştirilecekse hangi dosyanın değişeceğini söyle.
+- Bana eksik kod parçaları verme.
+- Gerekli olduğunda dosyanın TAM halini ver.
+- Terminal komutlarını eksiksiz ver.
+- Hata oluşursa önce hatanın nedenini açıkla.
+- Sonra düzeltilmiş kodu ver.
+- Kodun hangi kısmının ne yaptığını kısa şekilde açıkla.
+- Gereksiz teoriye girme.
+
+HER AŞAMADA ÖNCE ÇALIŞAN SİSTEMİ OLUŞTUR, SONRA GELİŞTİR.
+
+ŞİMDİ:
+
+Öncelikle Flutter projesinin temel klasör yapısını oluştur.
+
+Ardından Faz 1'i gerçekleştir.
+
+Bana:
+1. Gerekli terminal komutlarını
+2. pubspec.yaml dosyasını
+3. Oluşturulacak dosyaları
+4. Her dosyanın TAM kodunu
+5. Projeyi nasıl çalıştıracağımı
+
+sırayla ver.
+
+Henüz gelişmiş AI veya speaker recognition ekleme.
+Önce çalışan MVP'nin temelini oluştur.
