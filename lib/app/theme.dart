@@ -14,6 +14,16 @@ ThemeData buildHearAssistTheme() {
     ),
     scaffoldBackgroundColor: surface,
     fontFamily: 'sans',
+    textTheme: ThemeData.light().textTheme.copyWith(
+          headlineMedium: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            color: navy,
+          ),
+          titleLarge:
+              const TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+          bodyLarge: const TextStyle(fontSize: 17, height: 1.4),
+        ),
     appBarTheme: const AppBarTheme(
       backgroundColor: surface,
       foregroundColor: navy,
